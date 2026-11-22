@@ -1,0 +1,14 @@
+{
+  "version": 4,
+  "configurePresets": [
+    {
+      "name": "HFT",
+      "displayName": "HFT Preset",
+      "description": "Preset to use with the HFT",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_PREFIX_PATH": "${sourceParentDir}/install"
+      }
+    }
+  ]
+}
