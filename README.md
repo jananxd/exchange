@@ -23,7 +23,12 @@ cmake --build build
 - [x] Create a CMake project
   - [x] Setup building/compiling and installation
   - [x] Make sure the actual app runs
-- [ ] Learn what is order book and plan on how we're going to start the project
+- [x] Learn what is order book and plan on how we're going to start the project
 ___
 
-### Nov 23
+### Nov 24
+- [ ] Implement adding a bid order at a specific price
+- [ ] Implement adding an ask order at a specific price
+It should satisfy this condition:
+Limit orders say "I want to buy/sell X quantity at price Y or better." They sit in the book waiting to be filled. If no match exists, the order rests at its price level. 
+Market orders say "I want to buy/sell X quantity at whatever the best available price is right now." They walk through the resting limit orders, consuming liquidity.
