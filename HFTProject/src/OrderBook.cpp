@@ -1,6 +1,5 @@
 #include "OrderBook.h"
 #include <stdexcept>
-#include <chrono>
 
 // this function will return false when
 // the price or quantity is not greater than 0
@@ -11,12 +10,16 @@ bool OrderBook::add_bid(Order order)  {
 
     const auto [it, _] = m_bids.try_emplace(order.price);
 
+    // TODO: this has a bug since we're only looking at the price level that this order belongs to
+    // and the order.id might be duplicated in another price level, maybe create a separate map for lookup
     for (const auto& stored_order : it->second) {
         if (stored_order.id == order.id) {
             throw std::runtime_error("we don't expect duplicate ids");
         }
     }
 
+    // TODO: consider adding a separate unordered_map and store the order there
+    // and the order book will only use it as reference.
     it->second.push_back(std::move(order));
 
     return true;
