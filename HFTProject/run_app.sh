@@ -1,2 +1,6 @@
+# Run the command below on new projects
+# `cmake --preset HFT`
+
+
 cmake --build build
-./build/HFT/HFT
+./build/src/HFT
