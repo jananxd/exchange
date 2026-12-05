@@ -4,6 +4,7 @@
 
 #include<map>
 #include<vector>
+#include <iostream>
 
 struct Order {
     int id{};
@@ -14,9 +15,15 @@ struct Order {
 class OrderBook {
 private:
     std::map<int64_t, std::vector<Order>> m_bids {};
+    // stock symbol like Apple="AAPL"
+    std::string m_symbol {};
 
 public:
-    bool add_bid(const Order& order);
+    OrderBook(std::string symbol);
+
+    bool add_bid(const Order order);
+
+    friend std::ostream& operator<< (std::ostream& out, const OrderBook& order_book);
 };
 
 

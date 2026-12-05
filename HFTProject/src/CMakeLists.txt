@@ -2,7 +2,12 @@ add_executable(HFT)
 
 target_sources(HFT
         PRIVATE
-        main.cpp
+            main.cpp
+            OrderBook.cpp
+
+        PUBLIC
+            FILE_SET myHeaders
+            TYPE HEADERS
 )
 
 target_compile_features(HFT PRIVATE cxx_std_20)
