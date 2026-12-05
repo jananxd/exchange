@@ -2,9 +2,10 @@
 #ifndef HFT_ORDERBOOK_H
 #define HFT_ORDERBOOK_H
 
-#include<map>
-#include<vector>
-#include <iostream>
+#include <map>
+#include <vector>
+#include <iosfwd>
+#include <string>
 
 struct Order {
     int id{};
@@ -19,9 +20,9 @@ private:
     std::string m_symbol {};
 
 public:
-    OrderBook(std::string symbol);
+    explicit OrderBook(std::string symbol);
 
-    bool add_bid(const Order order);
+    bool add_bid(Order order);
 
     friend std::ostream& operator<< (std::ostream& out, const OrderBook& order_book);
 };
