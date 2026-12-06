@@ -29,6 +29,9 @@ public:
     bool add_bid(Order order);
     bool add_ask(Order order);
 
+    std::vector<Order>& best_bid();
+    std::vector<Order>& best_ask();
+
     friend std::ostream& operator<< (std::ostream& out, const OrderBook& order_book);
 };
 

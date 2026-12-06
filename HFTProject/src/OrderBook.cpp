@@ -46,6 +46,14 @@ bool OrderBook::add_ask(Order order) {
 OrderBook::OrderBook(std::string symbol) : m_symbol{std::move(symbol)} {
 }
 
+std::vector<Order>& OrderBook::best_bid() {
+    return m_bids.begin()->second;
+}
+
+std::vector<Order> &OrderBook::best_ask() {
+    return m_asks.begin()->second;
+}
+
 std::ostream& operator<< (std::ostream& out, const OrderBook& order_book) {
     out << "Bids \n";
     out << "_________________\n";

@@ -18,5 +18,14 @@ int main () {
 
     std::cout << "Hello\n";
     std::cout << jfc_order_book;
+
+    std::cout << "------------------\n";
+    std::cout << "Best Bids \n";
+
+    for (const std::vector<Order>& best_bid_orders{ jfc_order_book.best_bid() }; const auto& order : best_bid_orders) {
+        std::cout << "ID: " << order.id << ", Quantity: " << order.quantity << "\n";
+    }
+
+
     return 0;
 }
