@@ -29,6 +29,8 @@ public:
     bool add_bid(Order order);
     bool add_ask(Order order);
 
+    std::map<int64_t, std::vector<Order>, std::greater<>>& bids();
+
     std::vector<Order>& best_bid();
     std::vector<Order>& best_ask();
 

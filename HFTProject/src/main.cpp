@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "OrderBook.h"
+#include <OrderBook.h>
 #include <chrono>
 
 int main () {
@@ -25,7 +25,6 @@ int main () {
     for (const std::vector<Order>& best_bid_orders{ jfc_order_book.best_bid() }; const auto& order : best_bid_orders) {
         std::cout << "ID: " << order.id << ", Quantity: " << order.quantity << "\n";
     }
-
 
     return 0;
 }

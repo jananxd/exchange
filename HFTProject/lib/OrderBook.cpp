@@ -50,8 +50,12 @@ std::vector<Order>& OrderBook::best_bid() {
     return m_bids.begin()->second;
 }
 
-std::vector<Order> &OrderBook::best_ask() {
+std::vector<Order>& OrderBook::best_ask() {
     return m_asks.begin()->second;
+}
+
+std::map<int64_t, std::vector<Order>, std::greater<>>& OrderBook::bids() {
+    return m_bids;
 }
 
 std::ostream& operator<< (std::ostream& out, const OrderBook& order_book) {
