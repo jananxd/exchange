@@ -18,3 +18,6 @@ function(OrderBookTest op)
 endfunction()
 
 OrderBookTest(add_bid)
+OrderBookTest(add_ask)
+OrderBookTest(best_bid)
+OrderBookTest(best_ask)

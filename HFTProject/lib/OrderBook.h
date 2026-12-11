@@ -30,9 +30,10 @@ public:
     bool add_ask(Order order);
 
     std::map<int64_t, std::vector<Order>, std::greater<>>& bids();
+    std::map<int64_t, std::vector<Order>, std::less<>>& asks();
 
-    std::vector<Order>& best_bid();
-    std::vector<Order>& best_ask();
+    std::vector<Order>* best_bid();
+    std::vector<Order>* best_ask();
 
     friend std::ostream& operator<< (std::ostream& out, const OrderBook& order_book);
 };

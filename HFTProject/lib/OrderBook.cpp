@@ -46,16 +46,32 @@ bool OrderBook::add_ask(Order order) {
 OrderBook::OrderBook(std::string symbol) : m_symbol{std::move(symbol)} {
 }
 
-std::vector<Order>& OrderBook::best_bid() {
-    return m_bids.begin()->second;
+std::vector<Order>* OrderBook::best_bid() {
+    const auto it {m_bids.begin()};
+
+    if (it == m_bids.end()) {
+        return nullptr;
+    }
+
+    return &it->second;
 }
 
-std::vector<Order>& OrderBook::best_ask() {
-    return m_asks.begin()->second;
+std::vector<Order>* OrderBook::best_ask() {
+    const auto it {m_asks.begin()};
+
+    if (it == m_asks.end()) {
+        return nullptr;
+    }
+
+    return &it->second;
 }
 
 std::map<int64_t, std::vector<Order>, std::greater<>>& OrderBook::bids() {
     return m_bids;
+}
+
+std::map<int64_t, std::vector<Order>, std::less<>>& OrderBook::asks() {
+    return m_asks;
 }
 
 std::ostream& operator<< (std::ostream& out, const OrderBook& order_book) {
