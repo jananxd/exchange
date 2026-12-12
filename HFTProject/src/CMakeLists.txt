@@ -3,10 +3,14 @@ add_executable(HFT)
 target_sources(HFT
         PRIVATE
             main.cpp
-            OrderBook.cpp
 )
 
 target_compile_features(HFT PRIVATE cxx_std_20)
+
+target_link_libraries(HFT
+        PRIVATE
+            HFTLib
+)
 
 if(
 (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC") OR

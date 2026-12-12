@@ -15,6 +15,11 @@ cmake --build build
 ./build/HFT/HFT
 ```
 
+4. Run the test
+```
+ctest --test-dir build
+```
+
 
 ## Dev logs
 
