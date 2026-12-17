@@ -1,4 +1,6 @@
-add_library(HFTLib)
+add_library(HFTLib
+        LockFreeQueue.cpp
+        LockFreeQueue.h)
 
 target_sources(HFTLib
         PRIVATE
