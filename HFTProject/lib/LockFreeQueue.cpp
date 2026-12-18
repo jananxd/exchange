@@ -23,14 +23,14 @@ void LockFreeQueue::push(Order order) {
     // current_tail=Order 2, next=Order 3
     // next_tail=Order 3, next=nullptr
 
-    if (m_head == nullptr) {
-        m_head = node;
-    }
+    Node* expected = nullptr;
+    m_head.compare_exchange_strong(expected, node);
+
+    const auto prev_tail {m_tail.exchange(node)};
 
     if (m_tail == nullptr) {
         m_tail = node;
     } else {
-        const auto prev_tail {m_tail.exchange(node)};
         prev_tail->next = node;
     }
 }
@@ -43,14 +43,9 @@ std::optional<Order> LockFreeQueue::pop() {
         return std::nullopt;
     }
 
-    const auto previous_head {m_head};
-
-    if (previous_head->next != nullptr) {
-        m_head = previous_head->next;
-    } else {
-        m_head = nullptr;
-        m_tail = nullptr;
-    }
+    const auto previous_head {m_head.load()};
+    Node* expected = nullptr;
+    m_head.compare_exchange_strong(expected, previous_head->next);
 
     const auto data {std::move(*previous_head).get_data()};
     delete previous_head;
@@ -72,9 +67,9 @@ const Order& LockFreeQueue::Node::value() const {
 LockFreeQueue::~LockFreeQueue() {
     // TODO: implement me to traverse the queue and cleanup each node.
 
-    auto head {m_head};
+    auto head {m_head.load()};
     while (head != nullptr) {
-        const auto next_head {head->next};
+        auto next_head {head->next.load()};
         delete head;
         head = next_head;
     }

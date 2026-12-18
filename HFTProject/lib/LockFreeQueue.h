@@ -14,7 +14,7 @@ class LockFreeQueue {
     public:
         explicit Node(Order value);
 
-        Node* next{nullptr};
+        std::atomic<Node*> next{nullptr};
 
         [[nodiscard]] const Order& value() const;
 
@@ -25,7 +25,7 @@ class LockFreeQueue {
     };
 
 private:
-    Node* m_head{nullptr};
+    std::atomic<Node*> m_head{nullptr};
     std::atomic<Node*> m_tail{nullptr};
 
 public:
