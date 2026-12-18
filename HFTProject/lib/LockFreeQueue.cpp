@@ -7,7 +7,8 @@ LockFreeQueue::Node::Node(Order value): m_value{std::move(value)} {
 }
 
 void LockFreeQueue::push(Order order) {
-    const auto node {std::make_shared<Node>(order)};
+    // const auto node {std::make_shared<Node>(order)};
+    const auto node {new Node(order)};
     // Push: Order 1
     // head=Order 1, next=nullptr
     // current_tail=Order 1, next=nullptr
@@ -29,8 +30,8 @@ void LockFreeQueue::push(Order order) {
     if (m_tail == nullptr) {
         m_tail = node;
     } else {
-        m_tail->next = node;
-        m_tail = node;
+        const auto prev_tail {m_tail.exchange(node)};
+        prev_tail->next = node;
     }
 }
 
@@ -42,28 +43,39 @@ std::optional<Order> LockFreeQueue::pop() {
         return std::nullopt;
     }
 
-    auto previous_head {m_head};
+    const auto previous_head {m_head};
 
     if (previous_head->next != nullptr) {
-        m_head.swap(previous_head->next);
+        m_head = previous_head->next;
     } else {
         m_head = nullptr;
         m_tail = nullptr;
     }
 
     const auto data {std::move(*previous_head).get_data()};
-    previous_head.reset();
+    delete previous_head;
     return data;
 }
 
-std::shared_ptr<LockFreeQueue::Node> LockFreeQueue::head() const {
-    return m_head;
+LockFreeQueue::Node& LockFreeQueue::head() const {
+    return *m_head;
 }
 
-std::shared_ptr<LockFreeQueue::Node> LockFreeQueue::tail() const {
-    return m_tail;
+LockFreeQueue::Node& LockFreeQueue::tail() const {
+    return *m_tail;
 }
 
 const Order& LockFreeQueue::Node::value() const {
     return m_value;
+}
+
+LockFreeQueue::~LockFreeQueue() {
+    // TODO: implement me to traverse the queue and cleanup each node.
+
+    auto head {m_head};
+    while (head != nullptr) {
+        const auto next_head {head->next};
+        delete head;
+        head = next_head;
+    }
 }

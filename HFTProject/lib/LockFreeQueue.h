@@ -4,6 +4,7 @@
 #include <OrderBook.h>
 #include <memory>
 #include <optional>
+#include <atomic>
 
 class LockFreeQueue {
     class Node {
@@ -13,7 +14,7 @@ class LockFreeQueue {
     public:
         explicit Node(Order value);
 
-        std::shared_ptr<Node> next{nullptr};
+        Node* next{nullptr};
 
         [[nodiscard]] const Order& value() const;
 
@@ -24,15 +25,17 @@ class LockFreeQueue {
     };
 
 private:
-    std::shared_ptr<Node> m_head{nullptr};
-    std::shared_ptr<Node> m_tail{nullptr};
+    Node* m_head{nullptr};
+    std::atomic<Node*> m_tail{nullptr};
 
 public:
     void push(Order order);
     std::optional<Order> pop();
 
-    [[nodiscard]] std::shared_ptr<Node> head() const;
-    [[nodiscard]] std::shared_ptr<Node> tail() const;
+    ~LockFreeQueue();
+
+    [[nodiscard]] Node& head() const;
+    [[nodiscard]] Node& tail() const;
 };
 
 

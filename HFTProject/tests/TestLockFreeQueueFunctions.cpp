@@ -15,19 +15,19 @@ int main(int argc, char *argv[]) {
         lock_free_queue.push(Order{.id = 1, .price = 10, .quantity = 30});
 
         // head and tail should have the same value
-        assert(lock_free_queue.head()->value().id == 1);
-        assert(lock_free_queue.tail()->value().id == 1);
+        assert(lock_free_queue.head().value().id == 1);
+        assert(lock_free_queue.tail().value().id == 1);
 
         lock_free_queue.push(Order{.id = 2, .price = 10, .quantity = 30});
-        assert(lock_free_queue.head()->value().id == 1);
-        assert(lock_free_queue.head()->next->value().id == 2);
-        assert(lock_free_queue.tail()->value().id == 2);
+        assert(lock_free_queue.head().value().id == 1);
+        assert(lock_free_queue.head().next->value().id == 2);
+        assert(lock_free_queue.tail().value().id == 2);
 
         lock_free_queue.push(Order{.id = 3, .price = 10, .quantity = 30});
-        assert(lock_free_queue.head()->value().id == 1);
-        assert(lock_free_queue.head()->next->value().id == 2);
-        assert(lock_free_queue.head()->next->next->value().id == 3);
-        assert(lock_free_queue.tail()->value().id == 3);
+        assert(lock_free_queue.head().value().id == 1);
+        assert(lock_free_queue.head().next->value().id == 2);
+        assert(lock_free_queue.head().next->next->value().id == 3);
+        assert(lock_free_queue.tail().value().id == 3);
 
         return 0;
     }
