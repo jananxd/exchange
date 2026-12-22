@@ -2,13 +2,25 @@
 #include <OrderBook.h>
 
 // TODO: ignore the warning for now, it's possible Order will have non-primitives value in the future.
-LockFreeQueue::Node::Node(Order value): m_value{std::move(value)} {
+LockFreeQueue::Node::Node(Order value) : m_value{std::move(value)} {
+}
 
+LockFreeQueue::LockFreeQueue() {
+    const auto node{
+        new Node{
+            Order{
+                .id = 0,
+                .price = 0,
+                .quantity = 0
+            }
+        }
+    };
+    m_head = node;
+    m_tail = node;
 }
 
 void LockFreeQueue::push(Order order) {
-    // const auto node {std::make_shared<Node>(order)};
-    const auto node {new Node(order)};
+    const auto node{new Node(order)};
     // Push: Order 1
     // head=Order 1, next=nullptr
     // current_tail=Order 1, next=nullptr
@@ -23,53 +35,50 @@ void LockFreeQueue::push(Order order) {
     // current_tail=Order 2, next=Order 3
     // next_tail=Order 3, next=nullptr
 
-    Node* expected = nullptr;
-    m_head.compare_exchange_strong(expected, node);
-
-    const auto prev_tail {m_tail.exchange(node)};
-
-    if (m_tail == nullptr) {
-        m_tail = node;
-    } else {
-        prev_tail->next = node;
-    }
+    const auto prev_tail{m_tail.exchange(node)};
+    prev_tail->next.exchange(node);
 }
 
 std::optional<Order> LockFreeQueue::pop() {
-    // Order 1 -> Order 2 -> Order 3
+    // Dummy -> Order 1 -> Order 2 -> Order 3
+    // Pop: Order 1 -> Order 2 -> Order 3
     // Pop: Order 2 -> Order 3
     // Pop: Order 3
-    if (m_head == nullptr) {
+    // Pop: Dummy
+
+    // we assume that when the next is nullptr then the current head is dummy
+    const auto current_head_next{m_head->next.load()};
+
+    if (current_head_next == nullptr) {
         return std::nullopt;
     }
 
-    const auto previous_head {m_head.load()};
-    Node* expected = nullptr;
-    m_head.compare_exchange_strong(expected, previous_head->next);
+    // we store the previous head pointer
+    const auto previous_head = m_head;
+    m_head = current_head_next;
 
-    const auto data {std::move(*previous_head).get_data()};
+    const auto data{std::move(*current_head_next).get_data()};
+    // cleanup the previous head
     delete previous_head;
     return data;
 }
 
-LockFreeQueue::Node& LockFreeQueue::head() const {
+LockFreeQueue::Node &LockFreeQueue::head() const {
     return *m_head;
 }
 
-LockFreeQueue::Node& LockFreeQueue::tail() const {
+LockFreeQueue::Node &LockFreeQueue::tail() const {
     return *m_tail;
 }
 
-const Order& LockFreeQueue::Node::value() const {
+const Order &LockFreeQueue::Node::value() const {
     return m_value;
 }
 
 LockFreeQueue::~LockFreeQueue() {
-    // TODO: implement me to traverse the queue and cleanup each node.
-
-    auto head {m_head.load()};
+    auto head{m_head};
     while (head != nullptr) {
-        auto next_head {head->next.load()};
+        auto next_head{head->next.load()};
         delete head;
         head = next_head;
     }

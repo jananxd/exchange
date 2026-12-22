@@ -14,7 +14,7 @@ class LockFreeQueue {
     public:
         explicit Node(Order value);
 
-        std::atomic<Node*> next{nullptr};
+        std::atomic<Node*> next{};
 
         [[nodiscard]] const Order& value() const;
 
@@ -25,12 +25,15 @@ class LockFreeQueue {
     };
 
 private:
-    std::atomic<Node*> m_head{nullptr};
+    // we add a default Node* to implement the Michael-Scott Queue
+    Node* m_head{nullptr};
     std::atomic<Node*> m_tail{nullptr};
 
 public:
     void push(Order order);
     std::optional<Order> pop();
+
+    LockFreeQueue();
 
     ~LockFreeQueue();
 
