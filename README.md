@@ -20,6 +20,10 @@ cmake --build build
 ctest --test-dir build
 ```
 
+5. Way to detect memory leaks using test script (MacOS)
+```
+leaks --atExit -- ./build/tests/TestLockFreeQueue pop
+```
 
 ## Dev logs
 
