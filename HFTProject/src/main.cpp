@@ -6,19 +6,20 @@
 #include <charconv>
 #include <system_error>
 #include <thread>
+#include <utility>
 
-static std::atomic<uint64_t> g_next_id{0};
+static std::atomic<uint64_t> g_next_id{1};
 
 // we probably need to do the init ourselves.
 // let's keep it simple and just have a single order book.
 static OrderBook jfc_order_book{"JFC"};
 
 // TODO: create a function that will be used to spawn a thread.
-void handle_order(const Order order, std::string_view order_type) {
+void handle_order(const Order order, const std::string_view order_type) {
     if (order_type == "bid") {
-
+        jfc_order_book.add_bid(order);
     } else if (order_type == "ask") {
-
+        jfc_order_book.add_ask(order);
     }
 }
 
@@ -46,7 +47,7 @@ int main() {
         // - price
         // - quantity
         // - bid or ask
-        // sample: add bid/ask <symbol> <price> <quantity>
+        // sample: add bid/ask <price> <quantity>
         std::istringstream stream(input);
 
         std::string command{};
@@ -61,6 +62,11 @@ int main() {
         std::getline(stream, order_type, ' ');
         std::getline(stream, price_input, ' ');
         std::getline(stream, quantity_input, ' ');
+
+        if (command == "list") {
+            std::cout << jfc_order_book;
+            continue;
+        }
 
         if (auto [price_ptr, price_ec]{
             std::from_chars(price_input.data(), price_input.data() + price_input.size(), price)
@@ -86,9 +92,9 @@ int main() {
                 Order{.id = static_cast<int>(order_id), .price = price, .quantity = quantity, .created_at = now}
             };
 
-            // TODO: spawn a thread to process the bid, maybe it should accept `Order` and `order_type`
-
+            std::jthread order_t(handle_order, std::move(order), order_type);
         }
+
     }
 
     return 0;
