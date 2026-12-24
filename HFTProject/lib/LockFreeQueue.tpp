@@ -1,26 +1,23 @@
+#ifndef HFT_LOCKFREEQUEUE_TPP
+#define HFT_LOCKFREEQUEUE_TPP
+
 #include <LockFreeQueue.h>
-#include <OrderBook.h>
 
 // TODO: ignore the warning for now, it's possible Order will have non-primitives value in the future.
-LockFreeQueue::Node::Node(Order value) : m_value{std::move(value)} {
+template<typename T>
+LockFreeQueue<T>::Node::Node(T value) : m_value{std::move(value)} {
 }
 
-LockFreeQueue::LockFreeQueue() {
-    const auto node{
-        new Node{
-            Order{
-                .id = 0,
-                .price = 0,
-                .quantity = 0
-            }
-        }
-    };
+template<typename T>
+LockFreeQueue<T>::LockFreeQueue() {
+    const auto node{new Node{T{}}};
     m_head = node;
     m_tail = node;
 }
 
-void LockFreeQueue::push(Order order) {
-    const auto node{new Node(order)};
+template<typename T>
+void LockFreeQueue<T>::push(T value) {
+    const auto node{new Node(value)};
     // Push: Order 1
     // head=Order 1, next=nullptr
     // current_tail=Order 1, next=nullptr
@@ -39,7 +36,8 @@ void LockFreeQueue::push(Order order) {
     prev_tail->next.exchange(node);
 }
 
-std::optional<Order> LockFreeQueue::pop() {
+template<typename T>
+std::optional<T> LockFreeQueue<T>::pop() {
     // Dummy -> Order 1 -> Order 2 -> Order 3
     // Pop: Order 1 -> Order 2 -> Order 3
     // Pop: Order 2 -> Order 3
@@ -63,19 +61,23 @@ std::optional<Order> LockFreeQueue::pop() {
     return data;
 }
 
-LockFreeQueue::Node &LockFreeQueue::head() const {
+template<typename T>
+LockFreeQueue<T>::Node &LockFreeQueue<T>::head() const {
     return *m_head;
 }
 
-LockFreeQueue::Node &LockFreeQueue::tail() const {
+template<typename T>
+LockFreeQueue<T>::Node &LockFreeQueue<T>::tail() const {
     return *m_tail;
 }
 
-const Order &LockFreeQueue::Node::value() const {
+template<typename T>
+const T &LockFreeQueue<T>::Node::value() const {
     return m_value;
 }
 
-LockFreeQueue::~LockFreeQueue() {
+template<typename T>
+LockFreeQueue<T>::~LockFreeQueue() {
     auto head{m_head};
     while (head != nullptr) {
         auto next_head{head->next.load()};
@@ -83,3 +85,5 @@ LockFreeQueue::~LockFreeQueue() {
         head = next_head;
     }
 }
+
+#endif //HFT_LOCKFREEQUEUE_TPP

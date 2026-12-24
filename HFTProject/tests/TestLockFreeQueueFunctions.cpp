@@ -1,6 +1,7 @@
 #include <string>
 #include <LockFreeQueue.h>
 #include <cassert>
+#include <OrderBook.h>
 
 int main(int argc, char *argv[]) {
     if (argc < 2) {
@@ -10,7 +11,7 @@ int main(int argc, char *argv[]) {
     const std::string op(argv[1]);
 
     if (op == "push") {
-        auto lock_free_queue{LockFreeQueue{}};
+        auto lock_free_queue{LockFreeQueue<Order>{}};
         lock_free_queue.push(Order{.id = 1, .price = 10, .quantity = 30});
 
 
@@ -34,7 +35,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (op == "pop") {
-        auto lock_free_queue{LockFreeQueue{}};
+        auto lock_free_queue{LockFreeQueue<Order>{}};
         lock_free_queue.push(Order{.id = 1, .price = 10, .quantity = 30});
         lock_free_queue.push(Order{.id = 2, .price = 10, .quantity = 30});
         lock_free_queue.push(Order{.id = 3, .price = 10, .quantity = 30});

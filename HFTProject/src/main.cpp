@@ -5,7 +5,22 @@
 #include <sstream>
 #include <charconv>
 #include <system_error>
+#include <thread>
 
+static std::atomic<uint64_t> g_next_id{0};
+
+// we probably need to do the init ourselves.
+// let's keep it simple and just have a single order book.
+static OrderBook jfc_order_book{"JFC"};
+
+// TODO: create a function that will be used to spawn a thread.
+void handle_order(const Order order, std::string_view order_type) {
+    if (order_type == "bid") {
+
+    } else if (order_type == "ask") {
+
+    }
+}
 
 int main() {
     std::string input{};
@@ -17,7 +32,8 @@ int main() {
     //      4. we have to think on how we can make sure the matching engine doesn't waste resource, maybe implement a logic if we didn't see any movement and match on 5th attempt, then we make it sleep until
     //         there's a new Order.
 
-    OrderBook jfc_order_book{"JFC"};
+    // TODO: trigger the matching engine here later..
+
     while (true) {
         std::getline(std::cin, input);
 
@@ -62,16 +78,16 @@ int main() {
             continue;
         }
 
-
+        // TODO: let's create a simple test to make sure concurrency works and all of the orders are delivered and stored.
         if (command == "add") {
-            if (order_type == "bid") {
-                std::cout << "bid";
-                // TODO: implement adding of bid.
+            uint64_t order_id = g_next_id.fetch_add(1);
+            const auto now = std::chrono::system_clock::now();
+            const auto order{
+                Order{.id = static_cast<int>(order_id), .price = price, .quantity = quantity, .created_at = now}
+            };
 
-            } else if (order_type == "ask") {
-                // TODO: implement adding of ask.
+            // TODO: spawn a thread to process the bid, maybe it should accept `Order` and `order_type`
 
-            }
         }
     }
 

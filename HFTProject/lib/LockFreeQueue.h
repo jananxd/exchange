@@ -1,25 +1,26 @@
 #ifndef HFT_LOCKFREEQUEUE_H
 #define HFT_LOCKFREEQUEUE_H
 
-#include <OrderBook.h>
 #include <memory>
 #include <optional>
 #include <atomic>
 
+
+template <class T>
 class LockFreeQueue {
     class Node {
     private:
-        Order m_value{};
+        T m_value{};
 
     public:
-        explicit Node(Order value);
+        explicit Node(T value);
 
         std::atomic<Node *> next{};
 
-        [[nodiscard]] const Order &value() const;
+        [[nodiscard]] const T &value() const;
 
         // ignore the warning for now since it's possible `Order` will have non primitives later.
-        Order get_data() && {
+        T get_data() && {
             return std::move(m_value);
         }
     };
@@ -30,9 +31,9 @@ private:
     std::atomic<Node *> m_tail{nullptr};
 
 public:
-    void push(Order order);
+    void push(T value);
 
-    std::optional<Order> pop();
+    std::optional<T> pop();
 
     LockFreeQueue();
 
@@ -52,4 +53,5 @@ public:
 };
 
 
+#include <LockFreeQueue.tpp>
 #endif //HFT_LOCKFREEQUEUE_H
