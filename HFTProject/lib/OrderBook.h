@@ -13,6 +13,7 @@ struct Order {
     int id{};
     int64_t price{};
     int quantity{};
+    int user_id{};
     std::chrono::time_point<std::chrono::system_clock> created_at{};
 };
 

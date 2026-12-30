@@ -3,6 +3,12 @@ add_executable(HFT)
 target_sources(HFT
         PRIVATE
             main.cpp
+            User.cpp
+
+        PUBLIC
+        FILE_SET HEADERS
+        FILES
+            User.h
 )
 
 target_compile_features(HFT PRIVATE cxx_std_20)
