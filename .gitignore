@@ -32,3 +32,5 @@ conan/
 # Debug files
 *.dSYM/
 core
+
+compile_commands.json
